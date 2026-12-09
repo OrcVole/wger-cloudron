@@ -1,5 +1,10 @@
 # Changelog
 
+[2.1.2]
+
+- Node.js 24.24.0 (upstream security release of 7 December 2026).
+- Base image cloudron/base 6.0.2 (Ubuntu security updates).
+
 [2.1.1]
 
 - Node.js 24.18.1 to 24.22.1 (security release: CVE-2026-111497 Brotli remote code execution, TLS hostname-verification bypasses, updated CA store)

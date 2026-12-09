@@ -29,12 +29,20 @@ FROM docker.io/journeyapps/powersync-service@sha256:413a0c813e96935ebe7203b5759f
 # Stage 2b: uv, pinned by digest, used only to install the interpreter below (not shipped).
 FROM ghcr.io/astral-sh/uv:0.13.1@sha256:4a1f3666816dafadd20ceb71eac9a7d56d7ef30279f7d64048519ab901ada336 AS uv
 
-# Stage 2c: official Node.js 24.22.1 (security release 2026-10-20), glibc build; replaces PowerSync's 24.18.1.
-FROM docker.io/library/node:24.22.1-bookworm-slim@sha256:2dd9a4f758e173b65fee15388f7706af6fb01ef50cf7a2c0538711d67a6981ae AS officialnode
+# Stage 2c: official Node.js 24.24.0 (security release 2026-12-07), glibc build; replaces PowerSync's 24.18.1.
+# Unpacked from nodejs.org's release tarball, checked against the release's SHASUMS256.txt, whose signature was
+# verified with the Node release keys (estate evidence). Same paths as the official Docker image.
+FROM docker.io/cloudron/base:6.0.2@sha256:3b2c72e405f6e04abd52d22fc285e08710df9e6bdaef3c1850b0c27f00d5bc7b AS officialnode
+ARG NODE_VERSION=24.24.0
+ARG NODE_SHA256=e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17
+RUN set -eux; curl -fsSL -o /tmp/node.tar.xz "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz"; \
+    echo "${NODE_SHA256}  /tmp/node.tar.xz" | sha256sum -c -; \
+    tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 --no-same-owner; rm /tmp/node.tar.xz; \
+    /usr/local/bin/node --version
 
 # Stage 3: the Cloudron base image. This is the ONLY stage that ships; it must stay
 # cloudron/base so platform tooling (file manager, web terminal, log viewer) keeps working.
-FROM docker.io/cloudron/base:6.0.1@sha256:7b1e729960c3ca312d26e886917ba89483241bba0219ff292858e10d9d5768ee
+FROM docker.io/cloudron/base:6.0.2@sha256:3b2c72e405f6e04abd52d22fc285e08710df9e6bdaef3c1850b0c27f00d5bc7b
 
 ARG WGER_VERSION
 LABEL org.opencontainers.image.version="${WGER_VERSION}" \
@@ -87,8 +95,8 @@ RUN set -eux; \
 # PowerSync's own Node runtime and service tree, unmodified, plus its licence (FSL-1.1-ALv2).
 COPY --from=powersync /usr/local/bin/node /opt/powersync/bin/node
 COPY --from=powersync /app /opt/powersync/app
-# Node.js security release (CVE-2026-111497 Brotli RCE, TLS hostname bypasses, CA store): upstream's node
-# is 24.18.1, so the official 24.22.1 binary replaces it (gated in the RUN below).
+# Node.js security release (7 December 2026, 17 CVEs): upstream's node is 24.18.1, so the official 24.24.0
+# binary replaces it (gated in the RUN below).
 COPY --from=officialnode /usr/local/bin/node /opt/powersync/bin/node
 COPY LICENSE.powersync /opt/powersync/LICENSE
 
@@ -166,7 +174,7 @@ RUN set -eux; \
         /app/code/powersync/powersync.yaml /app/code/powersync/sync_rules.yaml; \
     mkdir -p /app/pgdata; \
     chown cloudron:cloudron /app/pgdata; \
-    [ "$(/opt/powersync/bin/node --version)" = "v24.22.1" ] || { echo "FATAL: PowerSync node is not v24.22.1"; exit 1; }; \
+    [ "$(/opt/powersync/bin/node --version)" = "v24.24.0" ] || { echo "FATAL: PowerSync node is not v24.24.0"; exit 1; }; \
     /opt/powersync/bin/node --version; \
     /opt/powersync/bin/node /opt/powersync/app/service/lib/entry.js --help > /dev/null
 
