@@ -1,5 +1,9 @@
 # Changelog
 
+[2.1.3]
+
+- Base image cloudron/base 6.0.3: Ubuntu security and maintenance updates (among them glibc, curl, GnuPG and jq). The application itself is unchanged.
+
 [2.1.2]
 
 - Node.js 24.24.0 (upstream security release of 7 December 2026).

@@ -32,7 +32,7 @@ FROM ghcr.io/astral-sh/uv:0.13.1@sha256:4a1f3666816dafadd20ceb71eac9a7d56d7ef302
 # Stage 2c: official Node.js 24.24.0 (security release 2026-12-07), glibc build; replaces PowerSync's 24.18.1.
 # Unpacked from nodejs.org's release tarball, checked against the release's SHASUMS256.txt, whose signature was
 # verified with the Node release keys (estate evidence). Same paths as the official Docker image.
-FROM docker.io/cloudron/base:6.0.2@sha256:3b2c72e405f6e04abd52d22fc285e08710df9e6bdaef3c1850b0c27f00d5bc7b AS officialnode
+FROM docker.io/cloudron/base:6.0.3@sha256:ea744c8ea9444a4a04a5e73de8e9dff6e40c69f6c7d1992147e7674710d00979 AS officialnode
 ARG NODE_VERSION=24.24.0
 ARG NODE_SHA256=e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17
 RUN set -eux; curl -fsSL -o /tmp/node.tar.xz "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz"; \
@@ -42,7 +42,7 @@ RUN set -eux; curl -fsSL -o /tmp/node.tar.xz "https://nodejs.org/dist/v${NODE_VE
 
 # Stage 3: the Cloudron base image. This is the ONLY stage that ships; it must stay
 # cloudron/base so platform tooling (file manager, web terminal, log viewer) keeps working.
-FROM docker.io/cloudron/base:6.0.2@sha256:3b2c72e405f6e04abd52d22fc285e08710df9e6bdaef3c1850b0c27f00d5bc7b
+FROM docker.io/cloudron/base:6.0.3@sha256:ea744c8ea9444a4a04a5e73de8e9dff6e40c69f6c7d1992147e7674710d00979
 
 ARG WGER_VERSION
 LABEL org.opencontainers.image.version="${WGER_VERSION}" \

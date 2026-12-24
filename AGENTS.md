@@ -92,7 +92,7 @@ backup, in-place restore, a deliberately failed restore, clone) before any gate.
 
 ## Pinned upstream
 
-- `docker.io/cloudron/base:6.0.2@sha256:3b2c72e405f6e04abd52d22fc285e08710df9e6bdaef3c1850b0c27f00d5bc7b` (Ubuntu 26.04, glibc 2.43)
+- `docker.io/cloudron/base:6.0.3@sha256:ea744c8ea9444a4a04a5e73de8e9dff6e40c69f6c7d1992147e7674710d00979` (Ubuntu 26.04, glibc 2.43)
 - wger `2.6` (tagged 2026-06-17), image `docker.io/wger/server`, digest resolved and pinned at
   build time (tags float), AGPL-3.0.
 - Each bundled service, with its digest and the reason for that exact version: recorded in
